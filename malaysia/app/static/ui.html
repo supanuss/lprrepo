@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Malaysia Plate OCR Console</title>
+    <link rel="stylesheet" href="/static/ui.css" />
+  </head>
+  <body>
+    <main class="page-shell">
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">Malaysia License Plate</p>
+          <h1>Upload a car image, run local detection, and inspect each OCR crop.</h1>
+          <p class="lede">
+            This UI uses the local YOLO detector in <code>model/best.pt</code> and the CRNN OCR model already wired
+            into the API.
+          </p>
+        </div>
+        <div class="hero-badge">
+          <span class="badge-label">Active Flow</span>
+          <strong>YOLO detect + OCR</strong>
+        </div>
+      </section>
+
+      <section class="workspace">
+        <div class="control-panel card">
+          <h2>Process Image</h2>
+          <p class="panel-copy">Choose an image, preview it, then run recognition locally.</p>
+
+          <label class="upload-zone" for="file-input" id="upload-zone">
+            <input id="file-input" type="file" accept="image/*" />
+            <span class="upload-title">Drop image here or click to browse</span>
+            <span class="upload-subtitle">PNG, JPG, JPEG</span>
+          </label>
+
+          <div class="file-meta" id="file-meta" hidden>
+            <span id="file-name"></span>
+            <span id="file-size"></span>
+          </div>
+
+          <div class="actions">
+            <button id="process-button" class="primary-button" disabled>Process</button>
+            <button id="reset-button" class="ghost-button" type="button">Reset</button>
+          </div>
+
+          <div class="status-strip" id="status-strip">
+            <span class="status-dot idle"></span>
+            <span id="status-text">Waiting for an image</span>
+          </div>
+
+          <dl class="stats-grid" id="stats-grid">
+            <div class="stat-card">
+              <dt>Detections</dt>
+              <dd id="stat-detections">0</dd>
+            </div>
+            <div class="stat-card">
+              <dt>Elapsed</dt>
+              <dd id="stat-elapsed">0 ms</dd>
+            </div>
+            <div class="stat-card">
+              <dt>Model</dt>
+              <dd id="stat-model">local</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="preview-panel card">
+          <div class="panel-head">
+            <div>
+              <h2>Preview</h2>
+              <p class="panel-copy">Original image with detection overlay</p>
+            </div>
+          </div>
+
+          <div class="canvas-wrap" id="canvas-wrap">
+            <canvas id="preview-canvas"></canvas>
+            <div class="empty-state" id="empty-state">
+              <p>No image selected yet</p>
+            </div>
+          </div>
+          <img id="source-image" alt="" hidden />
+        </div>
+      </section>
+
+      <section class="results card">
+        <div class="panel-head">
+          <div>
+            <h2>Plate Results</h2>
+            <p class="panel-copy">Detected plate crops and OCR text</p>
+          </div>
+        </div>
+        <div class="result-list" id="result-list">
+          <div class="result-empty">Run the detector to populate plate crops and OCR output.</div>
+        </div>
+      </section>
+    </main>
+
+    <script src="/static/ui.js"></script>
+  </body>
+</html>

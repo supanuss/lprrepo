@@ -1,0 +1,19 @@
+.git
+.gitignore
+.venv
+**/__pycache__
+**/.pytest_cache
+**/.DS_Store
+**/*.pyc
+**/*.pyo
+**/*.pyd
+
+LAOS/crop_images
+LAOS/crop_laos
+LAOS/images
+LAOS/images_2
+LAOS/laos car
+LAOS/runs
+
+malaysia/laos car
+malaysia/sample_requests

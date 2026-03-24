@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Plate OCR Console</title>
+    <link rel="stylesheet" href="/static/ui.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div class="title-block">
+          <p class="eyebrow">Unified OCR Console</p>
+          <h1>Plate OCR</h1>
+        </div>
+        <p class="lead">Upload an image, detect the plate, and read the result in one view.</p>
+      </header>
+
+      <section class="dashboard">
+        <form id="ocr-form" class="panel control-panel">
+          <div class="panel-head">
+            <h2>Run Recognition</h2>
+            <span id="endpoint-tag" class="panel-tag">POST /v1/plates/recognize</span>
+          </div>
+
+          <label class="field">
+            <span>Mode</span>
+            <select id="task" name="task">
+              <option value="recognize" selected>Recognize: detect plate + OCR</option>
+              <option value="ocr">OCR Only: cropped plate image</option>
+            </select>
+            <small id="task-help">
+              Recommended for Laos full images. This mode first detects the plate, then runs OCR.
+            </small>
+          </label>
+
+          <label class="field">
+            <span>Country</span>
+            <select id="country" name="country">
+              <option value="auto" selected>Auto Detect</option>
+              <option value="laos">Laos</option>
+              <option value="malaysia">Malaysia</option>
+            </select>
+          </label>
+
+          <label class="field upload-field">
+            <span>Image</span>
+            <input id="file" name="file" type="file" accept="image/*" required />
+            <small id="file-help">Upload a full vehicle image for detection + OCR, or a plate crop for OCR only.</small>
+          </label>
+
+          <div class="actions">
+            <button id="submit-button" type="submit">Run OCR</button>
+            <button id="reset-button" type="button" class="ghost">Reset</button>
+          </div>
+
+          <p id="status" class="status">Ready for upload.</p>
+        </form>
+
+        <section id="results" class="stage-grid">
+          <article class="panel preview-panel">
+            <div class="panel-head">
+              <h2>Uploaded Image</h2>
+              <span class="panel-tag">Preview</span>
+            </div>
+
+            <div class="image-stage">
+              <img id="preview-image" alt="Uploaded plate preview" hidden />
+              <div id="preview-empty" class="empty-state">
+                <div class="empty-copy">
+                  <strong>Choose an image</strong>
+                  <span>No image selected yet.</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="panel plate-panel">
+            <div class="panel-head">
+              <h2>Result</h2>
+              <span id="resolved-country" class="panel-tag">auto</span>
+            </div>
+
+            <div id="plate-card" class="plate-card compact">
+              <div id="plate-province" class="plate-province" hidden></div>
+              <div id="plate-text" class="plate-text">-</div>
+            </div>
+          </article>
+
+          <article class="panel crop-panel">
+            <div class="panel-head">
+              <h2>Detected Plate</h2>
+              <span class="panel-tag">Crop</span>
+            </div>
+
+            <div class="image-stage crop-stage">
+              <img id="result-crop-image" alt="Detected plate crop" hidden />
+              <div id="result-crop-empty" class="empty-state">
+                <div class="empty-copy">
+                  <strong>Waiting for result</strong>
+                  <span>The cropped plate image will appear here.</span>
+                </div>
+              </div>
+            </div>
+          </article>
+        </section>
+      </section>
+    </main>
+
+    <script src="/static/ui.js" defer></script>
+  </body>
+</html>

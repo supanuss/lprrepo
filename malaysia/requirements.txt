@@ -1,0 +1,15 @@
+fastapi
+gdown
+imutils
+numpy
+opencv-python
+pillow
+python-dotenv
+python-multipart
+requests
+scipy
+torch
+torchvision
+ultralytics
+urllib3<2
+uvicorn[standard]

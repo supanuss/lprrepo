@@ -1,0 +1,8 @@
+fastapi==0.128.8
+uvicorn[standard]==0.39.0
+python-multipart==0.0.20
+jinja2==3.1.6
+ultralytics==8.4.24
+torch==2.8.0
+pillow==11.3.0
+opencv-python-headless==4.13.0.92

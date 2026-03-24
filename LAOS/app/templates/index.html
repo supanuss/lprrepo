@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LAOS License Plate OCR</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='styles.css') }}" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <section class="hero-card">
+        <div class="hero-copy">
+          <p class="eyebrow">YOLO License Plate Detection</p>
+          <h1>Detect ป้ายทะเบียน แล้ว crop ไป OCR ต่อในหน้าเดียว</h1>
+          <p class="hero-text">
+            อัปโหลดรูปภาพแล้วระบบจะใช้โมเดล <strong>{{ plate_model_name }}</strong>
+            เพื่อตรวจจับป้ายทะเบียน จากนั้น crop ป้ายไปเข้า <strong>{{ ocr_model_name }}</strong>
+            เพื่ออ่านข้อความบนป้ายแบบอัตโนมัติ
+          </p>
+          <div class="pill-row">
+            <span class="pill">Plate Model: {{ plate_model_name }}</span>
+            <span class="pill">OCR Model: {{ ocr_model_name }}</span>
+            {% for label in labels %}
+            <span class="pill">Class: {{ label }}</span>
+            {% endfor %}
+          </div>
+        </div>
+        <div class="hero-panel">
+          <form id="detect-form" class="detect-form">
+            <label class="upload-box" for="file-input">
+              <input id="file-input" name="file" type="file" accept="image/*" required />
+              <span class="upload-title">ลากรูปมาวาง หรือกดเลือกไฟล์</span>
+              <span class="upload-subtitle">รองรับ JPG, PNG, WEBP และไฟล์ภาพทั่วไป</span>
+            </label>
+
+            <button type="submit" id="submit-button">เริ่มตรวจจับ</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="results-grid">
+        <article class="panel">
+          <div class="panel-header">
+            <h2>ภาพต้นฉบับ</h2>
+            <span id="file-name" class="tag">ยังไม่ได้เลือกไฟล์</span>
+          </div>
+          <div class="image-frame image-frame-muted">
+            <img id="original-preview" alt="Original preview" hidden />
+            <p id="original-placeholder">เมื่อเลือกรูปแล้วจะแสดงตัวอย่างที่นี่</p>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-header">
+            <h2>ผลลัพธ์หลัง Detect</h2>
+            <span id="result-count" class="tag">0 plates / 0 OCR tokens</span>
+          </div>
+          <div class="image-frame">
+            <img id="result-preview" alt="Detection result" hidden />
+            <p id="result-placeholder">ผลลัพธ์จากโมเดลจะปรากฏที่นี่</p>
+          </div>
+        </article>
+      </section>
+
+      <section class="panel panel-wide">
+        <div class="panel-header">
+          <h2>รายละเอียดการตรวจจับ</h2>
+          <span id="status-badge" class="status-idle">พร้อมทำงาน</span>
+        </div>
+        <div id="error-box" class="error-box" hidden></div>
+        <div class="summary-grid">
+          <div class="summary-card">
+            <span class="summary-label">Plate Model</span>
+            <strong id="summary-plate-model">{{ plate_model_name }}</strong>
+          </div>
+          <div class="summary-card">
+            <span class="summary-label">OCR Model</span>
+            <strong id="summary-ocr-model">{{ ocr_model_name }}</strong>
+          </div>
+          <div class="summary-card">
+            <span class="summary-label">Image Size</span>
+            <strong id="summary-size">-</strong>
+          </div>
+          <div class="summary-card">
+            <span class="summary-label">Settings</span>
+            <strong id="summary-threshold">det {{ plate_fixed_conf }} / iou {{ plate_fixed_iou }} / imgsz {{ plate_fixed_imgsz }} / ocr {{ ocr_fixed_conf }} / ocr imgsz {{ ocr_fixed_imgsz }}</strong>
+          </div>
+        </div>
+        <div id="detections-list" class="detections-list">
+          <p class="empty-text">ยังไม่มีผลการตรวจจับและ OCR</p>
+        </div>
+      </section>
+    </div>
+
+    <script src="{{ url_for('static', path='app.js') }}" defer></script>
+  </body>
+</html>
