@@ -4,6 +4,7 @@ API กลางสำหรับ OCR/LPR หลายประเทศ โด
 
 - `laos`
 - `malaysia`
+- `thailand`
 - `auto` สำหรับให้ระบบลองทุกประเทศแล้วเลือกผลที่น่าเชื่อถือที่สุด
 
 แนวคิดหลักคือแยกแต่ละประเทศเป็น `adapter` ทำให้เพิ่มประเทศใหม่ในอนาคตได้ง่าย:
@@ -60,9 +61,9 @@ curl -X POST "http://127.0.0.1:8000/v1/plates/ocr?country=auto" \
 
 ทุก endpoint หลักจะคืนค่าในรูปแบบเดียวกัน:
 
-- `requested_country`: ประเทศที่ caller ขอ (`auto`, `laos`, `malaysia`)
+- `requested_country`: ประเทศที่ caller ขอ (`auto`, `laos`, `malaysia`, `thailand`)
 - `resolved_country`: ประเทศที่ API เลือกใช้จริง
 - `best_result`: ผลลัพธ์ที่ชนะ
 - `candidates`: ผลของทุกประเทศที่ถูกลอง พร้อม score
 
-ถ้าใช้ `country=auto` ระบบจะวิ่งทุก adapter แล้วจัดอันดับจาก score ที่คำนวณจาก detection, OCR text, confidence และ country-specific hints เช่น province ของลาว
+ถ้าใช้ `country=auto` ระบบจะวิ่งทุก adapter แล้วจัดอันดับจาก score ที่คำนวณจาก detection, OCR text, confidence และ country-specific hints เช่น province/script/pattern ของแต่ละประเทศ

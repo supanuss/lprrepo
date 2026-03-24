@@ -18,6 +18,7 @@ RUN python -m pip install --upgrade pip && python -m pip install -r requirements
 COPY central_api ./central_api
 COPY LAOS ./LAOS
 COPY malaysia ./malaysia
+COPY thailand ./thailand
 COPY README.md ./README.md
 
 EXPOSE 8000

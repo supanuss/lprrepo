@@ -5,6 +5,7 @@ from functools import lru_cache
 from central_api.adapters.base import CountryAdapter
 from central_api.adapters.laos import LaosAdapter
 from central_api.adapters.malaysia import MalaysiaAdapter
+from central_api.adapters.thailand import ThailandAdapter
 
 
 COUNTRY_ALIASES = {
@@ -14,6 +15,9 @@ COUNTRY_ALIASES = {
     "la": "laos",
     "malaysia": "malaysia",
     "my": "malaysia",
+    "thailand": "thailand",
+    "thai": "thailand",
+    "th": "thailand",
 }
 
 
@@ -41,5 +45,6 @@ def get_registry() -> CountryRegistry:
         adapters=[
             LaosAdapter(),
             MalaysiaAdapter(),
+            ThailandAdapter(),
         ]
     )

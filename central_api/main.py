@@ -80,15 +80,13 @@ def _run_task(task: str, country: str, image_bytes: bytes, include_debug: bool) 
     if not successful:
         raise HTTPException(status_code=500, detail=f"No country adapter succeeded for task '{task}'.")
 
-    best_result = sorted(
-        successful,
-        key=lambda item: (
-            item.score,
-            item.plate_count,
-            max((plate.confidence or 0.0) for plate in item.plates) if item.plates else 0.0,
-        ),
-        reverse=True,
-    )[0]
+    def result_rank(item):
+        confidence_tiebreaker = max((plate.confidence or 0.0) for plate in item.plates) if item.plates else 0.0
+        if item.score <= 0:
+            return (item.score, 0, 0.0)
+        return (item.score, item.plate_count, confidence_tiebreaker)
+
+    best_result = sorted(successful, key=result_rank, reverse=True)[0]
 
     normalized_results = [
         result if hasattr(result, "model_dump") else result
@@ -137,7 +135,7 @@ def list_countries() -> CountriesResponse:
 @app.post("/v1/plates/recognize", response_model=UnifiedTaskResponse)
 async def recognize_plate(
     file: UploadFile = File(...),
-    country: str = Query(default="auto", description="Country code or alias: auto, laos, malaysia"),
+    country: str = Query(default="auto", description="Country code or alias: auto, laos, malaysia, thailand"),
     include_debug: bool = Query(default=False, description="Include normalized debug payloads per adapter."),
 ) -> UnifiedTaskResponse:
     payload = await file.read()
@@ -148,7 +146,7 @@ async def recognize_plate(
 @app.post("/v1/plates/ocr", response_model=UnifiedTaskResponse)
 async def ocr_plate(
     file: UploadFile = File(...),
-    country: str = Query(default="auto", description="Country code or alias: auto, laos, malaysia"),
+    country: str = Query(default="auto", description="Country code or alias: auto, laos, malaysia, thailand"),
     include_debug: bool = Query(default=False, description="Include normalized debug payloads per adapter."),
 ) -> UnifiedTaskResponse:
     payload = await file.read()

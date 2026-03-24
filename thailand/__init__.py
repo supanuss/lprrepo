@@ -1,0 +1,1 @@
+"""Thailand OCR/LPR package."""

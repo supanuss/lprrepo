@@ -29,7 +29,7 @@ function syncTaskUi() {
   const isRecognize = task === "recognize";
   endpointTagNode.textContent = `POST ${getEndpoint(task)}`;
   taskHelpNode.textContent = isRecognize
-    ? "Recommended for Laos full images. This mode first detects the plate, then runs OCR."
+    ? "Best for full vehicle images. This mode first detects the plate, then runs OCR."
     : "Use this only when the uploaded image is already a cropped plate.";
   fileHelpNode.textContent = isRecognize
     ? "Upload a full vehicle image or a larger scene. The system will detect the plate first."
