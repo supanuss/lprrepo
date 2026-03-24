@@ -81,7 +81,13 @@ class MalaysiaAdapter(CountryAdapter):
             },
         )
 
-    def recognize(self, image_bytes: bytes, *, include_debug: bool = False) -> CountryRecognitionResult:
+    def recognize(
+        self,
+        image_bytes: bytes,
+        *,
+        include_debug: bool = False,
+        options: dict[str, Any] | None = None,
+    ) -> CountryRecognitionResult:
         started = time.perf_counter()
         pipeline = self._ensure_pipeline()
         image = pipeline._open_image(image_bytes)
@@ -136,7 +142,13 @@ class MalaysiaAdapter(CountryAdapter):
             raw=raw_result.model_dump(by_alias=True) if include_debug else None,
         )
 
-    def ocr(self, image_bytes: bytes, *, include_debug: bool = False) -> CountryRecognitionResult:
+    def ocr(
+        self,
+        image_bytes: bytes,
+        *,
+        include_debug: bool = False,
+        options: dict[str, Any] | None = None,
+    ) -> CountryRecognitionResult:
         started = time.perf_counter()
         pipeline = self._ensure_pipeline()
         raw_result = pipeline.ocr_only(image_bytes)

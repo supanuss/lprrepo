@@ -2,6 +2,8 @@ const form = document.getElementById("ocr-form");
 const fileInput = document.getElementById("file");
 const countrySelect = document.getElementById("country");
 const taskSelect = document.getElementById("task");
+const thaiLayoutField = document.getElementById("thai-layout-field");
+const classIdSelect = document.getElementById("class-id");
 const submitButton = document.getElementById("submit-button");
 const resetButton = document.getElementById("reset-button");
 const statusNode = document.getElementById("status");
@@ -34,6 +36,15 @@ function syncTaskUi() {
   fileHelpNode.textContent = isRecognize
     ? "Upload a full vehicle image or a larger scene. The system will detect the plate first."
     : "Upload a cropped license plate image for OCR only.";
+}
+
+function syncCountryUi() {
+  const country = countrySelect.value || "auto";
+  const showThaiLayout = country === "thailand";
+  thaiLayoutField.hidden = !showThaiLayout;
+  if (!showThaiLayout) {
+    classIdSelect.value = "0";
+  }
 }
 
 function setStatus(message, isError = false) {
@@ -118,6 +129,16 @@ taskSelect.addEventListener("change", () => {
   );
 });
 
+countrySelect.addEventListener("change", () => {
+  syncCountryUi();
+  clearResults();
+  setStatus(
+    countrySelect.value === "thailand"
+      ? "Thailand mode selected. You can switch between car and motorcycle plate layouts."
+      : "Country updated.",
+  );
+});
+
 fileInput.addEventListener("change", () => {
   const file = fileInput.files?.[0];
   updatePreview(file);
@@ -131,7 +152,9 @@ resetButton.addEventListener("click", () => {
   clearResults();
   countrySelect.value = "auto";
   taskSelect.value = "recognize";
+  classIdSelect.value = "0";
   syncTaskUi();
+  syncCountryUi();
   setStatus("Ready for upload.");
 });
 
@@ -146,6 +169,7 @@ form.addEventListener("submit", async (event) => {
 
   const country = countrySelect.value || "auto";
   const task = taskSelect.value || "recognize";
+  const classId = country === "thailand" ? classIdSelect.value || "0" : "0";
   const endpoint = getEndpoint(task);
   const formData = new FormData();
   formData.append("file", file);
@@ -159,7 +183,11 @@ form.addEventListener("submit", async (event) => {
   );
 
   try {
-    const response = await fetch(`${endpoint}?country=${encodeURIComponent(country)}`, {
+    const query = new URLSearchParams({
+      country,
+      class_id: classId,
+    });
+    const response = await fetch(`${endpoint}?${query.toString()}`, {
       method: "POST",
       body: formData,
     });
@@ -183,4 +211,5 @@ form.addEventListener("submit", async (event) => {
 });
 
 syncTaskUi();
+syncCountryUi();
 clearResults();

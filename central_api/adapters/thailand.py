@@ -59,15 +59,39 @@ class ThailandAdapter(CountryAdapter):
             },
         )
 
-    def recognize(self, image_bytes: bytes, *, include_debug: bool = False) -> CountryRecognitionResult:
+    def recognize(
+        self,
+        image_bytes: bytes,
+        *,
+        include_debug: bool = False,
+        options: dict[str, Any] | None = None,
+    ) -> CountryRecognitionResult:
         pipeline = self._ensure_pipeline()
-        raw_result = pipeline.recognize(image_bytes=image_bytes, settings=self.settings)
-        return self._build_result(raw_result=raw_result, task="recognize", include_debug=include_debug)
+        settings = self._resolve_settings(options)
+        raw_result = pipeline.recognize(image_bytes=image_bytes, settings=settings)
+        return self._build_result(
+            raw_result=raw_result,
+            task="recognize",
+            include_debug=include_debug,
+            settings=settings,
+        )
 
-    def ocr(self, image_bytes: bytes, *, include_debug: bool = False) -> CountryRecognitionResult:
+    def ocr(
+        self,
+        image_bytes: bytes,
+        *,
+        include_debug: bool = False,
+        options: dict[str, Any] | None = None,
+    ) -> CountryRecognitionResult:
         pipeline = self._ensure_pipeline()
-        raw_result = pipeline.ocr_only(image_bytes=image_bytes, settings=self.settings)
-        return self._build_result(raw_result=raw_result, task="ocr", include_debug=include_debug)
+        settings = self._resolve_settings(options)
+        raw_result = pipeline.ocr_only(image_bytes=image_bytes, settings=settings)
+        return self._build_result(
+            raw_result=raw_result,
+            task="ocr",
+            include_debug=include_debug,
+            settings=settings,
+        )
 
     def _ensure_pipeline(self) -> ThailandPlatePipeline:
         if self._pipeline is None:
@@ -79,7 +103,35 @@ class ThailandAdapter(CountryAdapter):
             )
         return self._pipeline
 
-    def _build_result(self, *, raw_result: dict[str, Any], task: str, include_debug: bool) -> CountryRecognitionResult:
+    def _resolve_settings(self, options: dict[str, Any] | None) -> ThailandPipelineSettings:
+        class_id = self.settings.class_id
+        vehicle_type = self.settings.vehicle_type
+        if options:
+            requested_class_id = options.get("class_id")
+            if requested_class_id is not None:
+                try:
+                    class_id = 1 if int(requested_class_id) == 1 else 0
+                except (TypeError, ValueError):
+                    class_id = self.settings.class_id
+
+            requested_vehicle_type = options.get("vehicle_type")
+            if requested_vehicle_type:
+                vehicle_type = str(requested_vehicle_type)
+
+        return ThailandPipelineSettings(
+            detector_conf=self.settings.detector_conf,
+            class_id=class_id,
+            vehicle_type=vehicle_type,
+        )
+
+    def _build_result(
+        self,
+        *,
+        raw_result: dict[str, Any],
+        task: str,
+        include_debug: bool,
+        settings: ThailandPipelineSettings,
+    ) -> CountryRecognitionResult:
         plate = raw_result.get("plate")
         image_size = raw_result.get("image_size", {})
 
@@ -101,7 +153,12 @@ class ThailandAdapter(CountryAdapter):
                     "ocr": self.ocr_model_path.name,
                     "province": self.province_model_path.name,
                 },
-                metadata={},
+                metadata={
+                    "input_options": {
+                        "class_id": settings.class_id,
+                        "vehicle_type": settings.vehicle_type,
+                    }
+                },
                 raw=raw_result if include_debug else None,
             )
 
@@ -156,6 +213,10 @@ class ThailandAdapter(CountryAdapter):
                 "warped_image_data_url": plate.get("warped_image_data_url") or "",
                 "segmented_preview_data_url": plate.get("segmented_preview_data_url") or "",
                 "format_score": ocr.get("format_score") or {},
+                "input_options": {
+                    "class_id": settings.class_id,
+                    "vehicle_type": settings.vehicle_type,
+                },
             },
         )
 
@@ -184,6 +245,10 @@ class ThailandAdapter(CountryAdapter):
                 },
                 "matched_pattern": (ocr.get("format_score") or {}).get("matched_pattern"),
                 "has_thai_signal": has_thai_signal,
+                "input_options": {
+                    "class_id": settings.class_id,
+                    "vehicle_type": settings.vehicle_type,
+                },
             },
             raw=raw_result if include_debug else None,
         )

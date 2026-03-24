@@ -30,7 +30,13 @@ def _validate_upload(file: UploadFile, payload: bytes) -> None:
         raise HTTPException(status_code=400, detail="Only image uploads are supported.")
 
 
-def _run_task(task: str, country: str, image_bytes: bytes, include_debug: bool) -> UnifiedTaskResponse:
+def _run_task(
+    task: str,
+    country: str,
+    image_bytes: bytes,
+    include_debug: bool,
+    options: dict[str, object] | None = None,
+) -> UnifiedTaskResponse:
     registry = get_registry()
 
     try:
@@ -43,9 +49,14 @@ def _run_task(task: str, country: str, image_bytes: bytes, include_debug: bool) 
 
     for adapter in adapters:
         try:
-            result = adapter.recognize(image_bytes, include_debug=include_debug) if task == "recognize" else adapter.ocr(
-                image_bytes,
-                include_debug=include_debug,
+            result = (
+                adapter.recognize(image_bytes, include_debug=include_debug, options=options)
+                if task == "recognize"
+                else adapter.ocr(
+                    image_bytes,
+                    include_debug=include_debug,
+                    options=options,
+                )
             )
         except Exception as exc:
             if requested_country != "auto":
@@ -136,19 +147,31 @@ def list_countries() -> CountriesResponse:
 async def recognize_plate(
     file: UploadFile = File(...),
     country: str = Query(default="auto", description="Country code or alias: auto, laos, malaysia, thailand"),
+    class_id: int = Query(
+        default=0,
+        ge=0,
+        le=1,
+        description="Thailand OCR layout: 0=single-line/car, 1=multi-line/motorcycle-style",
+    ),
     include_debug: bool = Query(default=False, description="Include normalized debug payloads per adapter."),
 ) -> UnifiedTaskResponse:
     payload = await file.read()
     _validate_upload(file, payload)
-    return _run_task("recognize", country, payload, include_debug)
+    return _run_task("recognize", country, payload, include_debug, options={"class_id": class_id})
 
 
 @app.post("/v1/plates/ocr", response_model=UnifiedTaskResponse)
 async def ocr_plate(
     file: UploadFile = File(...),
     country: str = Query(default="auto", description="Country code or alias: auto, laos, malaysia, thailand"),
+    class_id: int = Query(
+        default=0,
+        ge=0,
+        le=1,
+        description="Thailand OCR layout: 0=single-line/car, 1=multi-line/motorcycle-style",
+    ),
     include_debug: bool = Query(default=False, description="Include normalized debug payloads per adapter."),
 ) -> UnifiedTaskResponse:
     payload = await file.read()
     _validate_upload(file, payload)
-    return _run_task("ocr", country, payload, include_debug)
+    return _run_task("ocr", country, payload, include_debug, options={"class_id": class_id})

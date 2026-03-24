@@ -57,7 +57,13 @@ class LaosAdapter(CountryAdapter):
             },
         )
 
-    def recognize(self, image_bytes: bytes, *, include_debug: bool = False) -> CountryRecognitionResult:
+    def recognize(
+        self,
+        image_bytes: bytes,
+        *,
+        include_debug: bool = False,
+        options: dict[str, Any] | None = None,
+    ) -> CountryRecognitionResult:
         started = time.perf_counter()
         pipeline = self._ensure_pipeline()
         raw_result = pipeline.detect(image_bytes=image_bytes, settings=self.settings)
@@ -88,7 +94,13 @@ class LaosAdapter(CountryAdapter):
             raw=self._debug_detect_result(raw_result) if include_debug else None,
         )
 
-    def ocr(self, image_bytes: bytes, *, include_debug: bool = False) -> CountryRecognitionResult:
+    def ocr(
+        self,
+        image_bytes: bytes,
+        *,
+        include_debug: bool = False,
+        options: dict[str, Any] | None = None,
+    ) -> CountryRecognitionResult:
         started = time.perf_counter()
         pipeline = self._ensure_pipeline()
         image = pipeline._read_image(image_bytes)
